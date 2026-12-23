@@ -7,8 +7,8 @@ Plataforma de criação e precificação de peças para impressão 3D da Borges 
 - Editor de base de chaveiro 3D com medidas personalizáveis e prévia em Three.js
 - Exportação ASCII STL da **base** do chaveiro (texto em relevo ainda não implementado)
 - Calculadora de custos e preço sugerido de venda
-- Biblioteca de projetos no `localStorage` do navegador
-- Botões para autenticação social Google/Facebook via Supabase Auth, quando configurado
+- Biblioteca de projetos no `localStorage`, separada pelo identificador da conta Google
+- Login obrigatório pelo Google via Supabase Auth (PKCE); sem Facebook ou senha própria
 
 ## Rodar localmente
 Requisitos: Node.js 20.19+.
@@ -21,14 +21,14 @@ npm run dev
 
 No Windows, copie manualmente `.env.example` para `.env.local`.
 
-## Configurar Supabase Auth (opcional)
+## Configurar Supabase Auth (obrigatório)
 1. Crie um projeto no [Supabase](https://supabase.com).
-2. Configure Google e Facebook em Authentication > Providers (cada provedor exige seu próprio app OAuth).
+2. Configure o Google em Authentication > Providers e desative os outros provedores não utilizados (incluindo Facebook e e-mail/senha).
 3. Em Authentication > URL Configuration, adicione as URLs de produção e desenvolvimento autorizadas.
 4. Configure `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` no Vercel ou `.env.local`.
 5. **Nunca** inclua service role keys ou client secrets no frontend. Chaves públicas anon são adequadas ao cliente quando RLS é aplicado nas tabelas.
 
-Nesta versão, o login social é opcional e os projetos são salvos apenas no navegador. Login não implica sincronização ou isolamento no banco; essas funcionalidades exigem migração com RLS.
+O painel só é exibido após a sessão do Supabase. Os projetos locais são separados por ID de usuário na interface; isso não é uma fronteira de segurança contra acesso direto ao armazenamento de um dispositivo compartilhado. Projetos anteriores à autenticação permanecem no armazenamento legado e não são atribuídos automaticamente a nenhuma conta. Não há sincronização em nuvem: ela exige migração com RLS.
 
 ## Deploy
 No Vercel, importe o repositório, framework Vite, build `npm run build`, pasta `dist`. O Hobby destina-se a projetos pessoais/não comerciais; para exploração comercial, avalie Cloudflare Pages (o mesmo build estático funciona).
