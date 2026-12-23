@@ -10,6 +10,11 @@ Plataforma de criação e precificação de peças para impressão 3D da Borges 
 - Biblioteca de projetos no `localStorage`, separada pelo identificador da conta Google
 - Login obrigatório pelo Google via Supabase Auth (PKCE); sem Facebook ou senha própria
 
+## Instalar como aplicativo (PWA)
+Abra o Studio pela URL HTTPS. Use o botão Instalar Studio na entrada ou no menu do painel. No Android/Chrome, também é possível instalar pelo menu do navegador; no iPhone/Safari, use Compartilhar > Adicionar à Tela de Início.
+
+O PWA funciona online, preserva a autenticação Google e não sincroniza projetos entre dispositivos. O service worker não armazena respostas autenticadas, tokens ou projetos; apenas a página estática de aviso de desconexão.
+
 ## Rodar localmente
 Requisitos: Node.js 20.19+.
 

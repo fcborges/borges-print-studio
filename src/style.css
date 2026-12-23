@@ -9,3 +9,5 @@
 .store-link{text-decoration:none;font-size:14px;line-height:1.35}.store-link:focus-visible{outline:3px solid #d7a2b5;outline-offset:2px}.store-link svg{flex-shrink:0}
 
 .editing-label{font-weight:650;color:#87536b!important}.project-actions{align-items:center;margin-top:20px}.project-actions .primary{margin-top:0}.project-status{font-size:13px;color:#765d6a;line-height:1.5;min-height:20px;margin:14px 0 0}
+
+.pwa-control{margin-top:14px;text-align:left}.pwa-install{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid #dfbbcc;background:#f8e9f0;color:#87536b;font-weight:650;font-size:14px}.pwa-install:hover{background:#ecd8e1}.sidebar .pwa-install{justify-content:flex-start}.pwa-help{padding:10px 12px;border-radius:10px;background:#fff8fb;color:#765d6a;font-size:12px;line-height:1.5;margin-top:8px}.pwa-help p{margin:0 0 8px}.pwa-help p:last-child{margin-bottom:0}.sidebar.open{overflow-y:auto}
