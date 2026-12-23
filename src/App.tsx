@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Box, Calculator, Download, FolderOpen, Home, LogOut, Menu, Plus, Save, Sparkles, Store } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "./supabase";
+import { useInstallControl } from "./useInstallControl";
 import * as THREE from "three";
 
 type Tab = "dashboard" | "modelador" | "precos" | "projetos";
@@ -51,6 +52,7 @@ function downloadSTL(settings:Keychain){
 }
 
 export default function App(){
+ const installControl=useInstallControl();
  const [session,setSession]=useState<Session|null>(null);
  const [ready,setReady]=useState(false);
  const [busy,setBusy]=useState(false);
@@ -88,7 +90,7 @@ export default function App(){
    setSession(null);
   }catch{setError("Não foi possível encerrar a sessão. Tente novamente.")}finally{setBusy(false)}
  }
- if(ready&&session)return <Studio key={session.user.id} session={session} onSignOut={signOut} signingOut={busy} authError={error}/>;
+ if(ready&&session)return <Studio key={session.user.id} session={session} onSignOut={signOut} signingOut={busy} authError={error} installControl={installControl}/>;
  return <main className="auth-page">
   <section className="auth-card" aria-labelledby="auth-title">
    <img className="auth-logo" src="/favicon.svg" width="84" height="84" alt=""/>
@@ -101,12 +103,13 @@ export default function App(){
     {error&&<p className="auth-error" role="alert">{error}</p>}
     <p className="auth-privacy">A autenticação é gerenciada pelo Google e pelo Supabase. Não solicitamos sua senha.</p>
    </div>
+   {installControl}
    <a className="auth-back" href="https://borgesprintlab.com.br">Voltar à Borges Print Lab</a>
   </section>
  </main>;
 }
 
-function Studio({session,onSignOut,signingOut,authError}:{session:Session;onSignOut:()=>Promise<void>;signingOut:boolean;authError:string}){
+function Studio({session,onSignOut,signingOut,authError,installControl}:{session:Session;onSignOut:()=>Promise<void>;signingOut:boolean;authError:string;installControl:React.ReactNode}){
  const [tab,setTab]=useState<Tab>("dashboard");const [menu,setMenu]=useState(false);const [settings,setSettings]=useState<Keychain>(initial);const [editingId,setEditingId]=useState<string|null>(null);const [saveMessage,setSaveMessage]=useState("");const [saveError,setSaveError]=useState("");
  const accountStorageKey=storageKey+":"+session.user.id;
  const [projects,setProjects]=useState<Saved[]>(()=>{try{const value=JSON.parse(localStorage.getItem(accountStorageKey)||"[]");return Array.isArray(value)?value:[]}catch{return[]}});
@@ -146,7 +149,7 @@ function Studio({session,onSignOut,signingOut,authError}:{session:Session;onSign
  }
  const nav:[Tab,string,React.ReactNode][]=[["dashboard","Painel",<Home size={19}/>],["modelador","Modelador 3D",<Box size={19}/>],["precos","Precificação",<Calculator size={19}/>],["projetos","Meus projetos",<FolderOpen size={19}/>]];
  return <div className="layout">
- <aside className={menu?"sidebar open":"sidebar"}><div className="brand"><div className="logo"><img src="/favicon.svg" alt="" width="34" height="34"/></div><div><strong>Borges Print</strong><small>STUDIO</small></div></div><nav>{nav.map(([id,label,icon])=><button key={id} className={tab===id?"nav active":"nav"} onClick={()=>{setTab(id);setMenu(false)}}>{icon}{label}</button>)}<a className="nav store-link" href="https://borgesprintlab.com.br" aria-label="Voltar à loja Borges Print Lab"><Store size={19} aria-hidden="true"/> Loja Borges Print Lab</a></nav><div className="sidebar-foot">🌸 Crie com carinho, imprima com qualidade.</div></aside>
+ <aside className={menu?"sidebar open":"sidebar"}><div className="brand"><div className="logo"><img src="/favicon.svg" alt="" width="34" height="34"/></div><div><strong>Borges Print</strong><small>STUDIO</small></div></div><nav>{nav.map(([id,label,icon])=><button key={id} className={tab===id?"nav active":"nav"} onClick={()=>{setTab(id);setMenu(false)}}>{icon}{label}</button>)}<a className="nav store-link" href="https://borgesprintlab.com.br" aria-label="Voltar à loja Borges Print Lab"><Store size={19} aria-hidden="true"/> Loja Borges Print Lab</a>{installControl}</nav><div className="sidebar-foot">🌸 Crie com carinho, imprima com qualidade.</div></aside>
  <main><header><button className="mobile-menu icon-btn" onClick={()=>setMenu(!menu)} aria-label="Abrir menu"><Menu/></button><span className="eyebrow">BORGES PRINT LAB / STUDIO</span><div className="account"><span className="user">{session.user.email}</span><button className="subtle" disabled={signingOut} onClick={onSignOut}><LogOut size={16}/> {signingOut?"Saindo…":"Sair"}</button></div></header>
  <div className="content">{authError&&<p role="alert" className="auth-error">{authError}</p>}{tab==="dashboard"&&<><div className="hero"><div><span className="pill">🌸 SEU ATELIÊ DIGITAL</span><h1>Transforme ideias em <em>criações.</em></h1><p>Personalize modelos 3D, organize projetos e descubra o preço ideal para cada peça.</p><button className="primary" onClick={newProject}><Plus size={18}/> Criar novo projeto</button></div><div className="hero-art"><div className="cube"><img src="/favicon.svg" alt="Símbolo Borges Print Lab" width="118" height="118"/></div><span>Feito para criar.</span></div></div><div className="stats"><article><span>Projetos salvos</span><strong>{projects.length}</strong><small>Nesta conta, neste navegador</small></article><article><span>Ferramentas disponíveis</span><strong>2</strong><small>Modelador + calculadora</small></article><article><span>Custo da plataforma</span><strong>R$ 0</strong><small>Protótipo em serviços gratuitos</small></article></div><h2>Comece por aqui</h2><div className="tool-grid"><button className="tool" onClick={newProject}><Box/><strong>Criar chaveiro 3D</strong><span>Personalize medidas e exporte a base em STL.</span></button><button className="tool" onClick={()=>setTab("precos")}><Calculator/><strong>Calcular preço de venda</strong><span>Materiais, máquina e margem de lucro.</span></button><button className="tool" onClick={()=>setTab("projetos")}><FolderOpen/><strong>Biblioteca de projetos</strong><span>Abra seus projetos neste dispositivo.</span></button></div></>}
  {tab==="modelador"&&<><div className="page-head"><div><span className="eyebrow">FERRAMENTAS / MODELAGEM</span><h1>{editingProject?"Editar projeto":"Modelador de chaveiros"}</h1>{editingProject&&<p className="editing-label">Editando: {editingProject.name}</p>}<p>Primeira versão: base arredondada com furo para argola. O texto ainda é uma identificação do projeto e não faz parte do STL.</p></div></div><div className="editor-grid"><section className="panel"><h3><Sparkles size={19}/> Personalização</h3><label>Nome do projeto<input value={settings.name} maxLength={26} onChange={e=>setSettings(s=>({...s,name:e.target.value.replace(/[^\p{L}\p{N} -]/gu,"").slice(0,26)}))}/></label><label>Largura (mm)<input type="number" min="35" max="160" value={settings.width} onChange={e=>setSettings(s=>({...s,width:Math.max(35,Math.min(160,num(e.target.value,80)))}))}/></label><label>Altura (mm)<input type="number" min="18" max="90" value={settings.height} onChange={e=>setSettings(s=>({...s,height:Math.max(18,Math.min(90,num(e.target.value,30)))}))}/></label><label>Espessura (mm)<input type="number" min="1.5" max="10" step=".5" value={settings.thickness} onChange={e=>setSettings(s=>({...s,thickness:Math.max(1.5,Math.min(10,num(e.target.value,3)))}))}/></label><label>Diâmetro do furo (mm)<input type="number" min="2" max="10" value={settings.hole} onChange={e=>setSettings(s=>({...s,hole:Math.max(2,Math.min(10,num(e.target.value,5)))}))}/></label><div className="actions project-actions"><button className="primary" onClick={()=>save()}><Save size={17}/> {editingProject?"Salvar alterações":"Salvar projeto"}</button>{editingProject&&<button className="secondary" onClick={()=>save(true)}><Plus size={17}/> Salvar como cópia</button>}<button className="secondary" onClick={()=>downloadSTL(settings)}><Download size={17}/> Baixar STL</button><button className="secondary" onClick={cancelEdit}>Voltar aos projetos</button></div>{saveError?<p role="alert" className="auth-error">{saveError}</p>:<p role="status" className="project-status">{dirty?"Alterações não salvas.":saveMessage|| (editingProject?"Projeto salvo.":"")}</p>}</section><section className="panel preview-panel"><div className="preview-heading"><h3>Pré-visualização 3D</h3><span>Base do chaveiro</span></div><Preview settings={settings}/><div className="note">O arquivo STL contém apenas a base perfurada. Antes de imprimir, confira o modelo no Bambu Studio. As próximas versões incluirão nomes em relevo e mais formatos.</div></section></div></>}
